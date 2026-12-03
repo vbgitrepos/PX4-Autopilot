@@ -47,8 +47,9 @@ constexpr px4_spi_bus_t px4_spi_buses[SPI_BUS_MAX_BUS_ITEMS] = {
 	}, {GPIO::PortF, GPIO::Pin4}),	// VDD_3V3_SENSORS2_EN
 
 	initSPIBus(SPI::Bus::SPI3, {
-		// SENSOR3: BMI088, accel CS PI4 / DRDY PI6, gyro CS PI8 / DRDY PI7
-		initSPIDevice(DRV_ACC_DEVTYPE_BMI088, SPI::CS{GPIO::PortI, GPIO::Pin4}, SPI::DRDY{GPIO::PortI, GPIO::Pin6}),
+		// SENSOR3: BMI088, accel CS PI4, gyro CS PI8 / DRDY PI7
+		// The accel INT1 is not connected, so PI6 has no DRDY and the accel is polled.
+		initSPIDevice(DRV_ACC_DEVTYPE_BMI088, SPI::CS{GPIO::PortI, GPIO::Pin4}),
 		initSPIDevice(DRV_GYR_DEVTYPE_BMI088, SPI::CS{GPIO::PortI, GPIO::Pin8}, SPI::DRDY{GPIO::PortI, GPIO::Pin7}),
 	}, {GPIO::PortE, GPIO::Pin7}),	// VDD_3V3_SENSORS3_EN
 
