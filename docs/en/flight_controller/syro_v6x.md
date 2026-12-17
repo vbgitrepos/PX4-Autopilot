@@ -303,6 +303,19 @@ If none of these parameters is set, PX4 tries to detect a supported power monito
 The power inputs are 5V nominal.
 The power path selector treats an input as valid between 3.81V (undervoltage threshold) and 5.85V (overvoltage threshold), and disconnects an input outside this range.
 
+These thresholds are nominal.
+The table below shows the thresholds measured on one unit, with a bench supply stepped in 0.01V increments and the voltage read from the supply's display.
+On that unit the valid range was about 0.1V narrower at each end than the nominal range.
+
+| Threshold    | Input    | Nominal | Still valid at | Disconnected at |
+| ------------ | -------- | ------- | -------------- | --------------- |
+| Undervoltage | `POWER1` | 3.81V   | 3.91V          | 3.90V           |
+| Undervoltage | `POWER2` | 3.81V   | 3.92V          | 3.91V           |
+| Overvoltage  | `POWER1` | 5.85V   | 5.74V          | 5.75V           |
+| Overvoltage  | `POWER2` | 5.85V   | 5.77V          | 5.78V           |
+
+In each case the flight controller kept running from USB without a reboot, and selected the input again when its voltage returned to the valid range.
+
 ::: warning
 The PWM output ports are not powered by the power module inputs, and the output rail does not power the flight controller.
 The output rail must be [separately powered](../peripherals/pwm_escs_and_servo.md) if it needs to power servos or other hardware.
@@ -329,6 +342,14 @@ Between 5.5V and 5.85V an input is still selected, but the sensor regulators are
 :::
 
 The 5V supply on the peripheral ports is current limited to 1.5A per rail, with `TELEM1` and `GPS2` on one rail and the other peripheral ports on the second.
+
+::: warning
+A 5V supply that has been switched off by its current limiter stays off, even after the overload is removed.
+This was observed on `TELEM1`: the port stayed at 0V with nothing connected, and supplied 5V again only after the flight controller was rebooted.
+A device powered from that supply, such as a telemetry radio, therefore stays unpowered until the reboot.
+PX4 reports the condition as a 5V overcurrent, and `periph_5v_oc` or `hipower_5v_oc` is set in the `system_power` topic (run `listener system_power` in the [MAVLink Shell](../debug/mavlink_shell.md)).
+:::
+
 The RC input ports (`SBUS IN` and `PPM IN`) are supplied separately.
 
 ## PWM Outputs {#pwm_outputs}
